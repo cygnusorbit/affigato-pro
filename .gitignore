@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Local patch history & script backups
+.patch-backups/
+*.bak
+
+# Editor
+.idea/
+.vscode/
+__pycache__/
+*.pyc
