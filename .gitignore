@@ -10,3 +10,11 @@
 .vscode/
 __pycache__/
 *.pyc
+
+# Build output, logs, secrets
+*.zip
+*.log
+.env
+node_modules/
+/vendor/
+Thumbs.db
