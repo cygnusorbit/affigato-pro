@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Affigato Pro
  * Description:       Pro add-on for Affigato: tiered rates, lifetime and multi-level commissions, more point types and WooCommerce.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Affigato
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AFFIGATO_PRO_VERSION', '0.1.1' );
+define( 'AFFIGATO_PRO_VERSION', '0.1.2' );
 define( 'AFFIGATO_PRO_FILE', __FILE__ );
 define( 'AFFIGATO_PRO_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -57,10 +57,11 @@ function affigato_pro_boot() {
 	Affigato_Pro_Admin::init();
 
 	/**
-	 * Modules load here only while the licence is valid. Each module registers its own
-	 * hooks and adds its slug with the `affigato_features` filter.
+	 * Modules load here while the licence is active (valid or expired; expiry only stops
+	 * updates). Each module registers its own hooks and adds its slug with the
+	 * `affigato_features` filter.
 	 */
-	if ( Affigato_Pro_License::is_valid() ) {
+	if ( Affigato_Pro_License::is_active() ) {
 		do_action( 'affigato_pro_modules' );
 	}
 }

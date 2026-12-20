@@ -45,7 +45,9 @@ class Affigato_Pro_Admin {
 		}
 		printf(
 			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'Affigato Pro is switched off because the licence is not valid. Your data is kept.', 'affigato-pro' ),
+			Affigato_Pro_License::is_active()
+				? esc_html__( 'Your Affigato Pro licence has expired. Everything keeps working; renew to get updates and support.', 'affigato-pro' )
+				: esc_html__( 'Affigato Pro is switched off because the licence is not valid. Your data is kept.', 'affigato-pro' ),
 			esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ),
 			esc_html__( 'Manage licence', 'affigato-pro' )
 		);

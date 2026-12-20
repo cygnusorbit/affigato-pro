@@ -69,8 +69,17 @@ class Affigato_Pro_License {
 		return 0 === (int) $d['expires'] || (int) $d['expires'] > time();
 	}
 
+	/**
+	 * Pro features run while the licence was activated and not revoked. An expired
+	 * licence only stops updates and support (the store refuses the update), never the features.
+	 */
+	public static function is_active() {
+		$d = self::data();
+		return in_array( $d['status'], array( 'valid', 'expired' ), true );
+	}
+
 	public static function filter_is_pro( $is_pro ) {
-		return $is_pro || self::is_valid();
+		return $is_pro || self::is_active();
 	}
 
 	public static function masked_key() {
@@ -172,7 +181,7 @@ class Affigato_Pro_License {
 
 	public static function message( $status ) {
 		$map = array(
-			'expired'             => __( 'This licence has expired. Renew it to get updates and Pro features.', 'affigato-pro' ),
+			'expired'             => __( 'This licence has expired. Pro keeps working; renew to get updates and support.', 'affigato-pro' ),
 			'disabled'            => __( 'This licence has been disabled.', 'affigato-pro' ),
 			'missing'             => __( 'That licence key was not found.', 'affigato-pro' ),
 			'invalid'             => __( 'That licence key is not valid.', 'affigato-pro' ),
