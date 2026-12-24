@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Affigato Pro
- * Description:       Pro add-on for Affigato: tiered rates, lifetime and multi-level commissions, more point types and WooCommerce.
- * Version:           0.1.2
+ * Description:       Pro add-on for Affigato: WooCommerce integration.
+ * Version:           0.1.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Affigato
@@ -18,24 +18,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AFFIGATO_PRO_VERSION', '0.1.2' );
+define( 'AFFIGATO_PRO_VERSION', '0.1.3' );
 define( 'AFFIGATO_PRO_FILE', __FILE__ );
 define( 'AFFIGATO_PRO_DIR', plugin_dir_path( __FILE__ ) );
 
-// Set these when the store product exists. Both can also be changed with filters.
-if ( ! defined( 'AFFIGATO_PRO_STORE_URL' ) ) {
-	define( 'AFFIGATO_PRO_STORE_URL', '' );
-}
-if ( ! defined( 'AFFIGATO_PRO_ITEM_ID' ) ) {
-	define( 'AFFIGATO_PRO_ITEM_ID', 0 );
-}
+// KeyLion licensing: store address, the Affigato Pro product ID in that store, and the store's public key.
+define( 'AFFIGATO_PRO_KEYLION_URL', 'https://1hotdesigns.com' );
+define( 'AFFIGATO_PRO_KEYLION_PRODUCT_ID', 1017 );
+define( 'AFFIGATO_PRO_KEYLION_PUBLIC_KEY', 'GD8wchrIriI7eMdfHUATWQuSbT9k6a8VAkaZLxBr1Io=' );
 
 require_once AFFIGATO_PRO_DIR . 'includes/class-pro-license.php';
-require_once AFFIGATO_PRO_DIR . 'includes/class-pro-updater.php';
 require_once AFFIGATO_PRO_DIR . 'includes/class-pro-admin.php';
 
-register_activation_hook( __FILE__, array( 'Affigato_Pro_License', 'schedule' ) );
-register_deactivation_hook( __FILE__, array( 'Affigato_Pro_License', 'unschedule' ) );
+// Module: WooCommerce integration. Registered this early because core builds its integration list on plugins_loaded.
+require_once AFFIGATO_PRO_DIR . 'includes/modules/woocommerce/class-pro-woocommerce.php';
+Affigato_Pro_WooCommerce::register();
+
+// 0.1.x scheduled a weekly licence check; KeyLion does not use it.
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		wp_clear_scheduled_hook( 'affigato_pro_license_check' );
+	}
+);
 
 /**
  * Start once core has loaded. Without core there is nothing to extend, so show a notice and stop.
@@ -53,7 +58,6 @@ function affigato_pro_boot() {
 		return;
 	}
 	Affigato_Pro_License::init();
-	Affigato_Pro_Updater::init();
 	Affigato_Pro_Admin::init();
 
 	/**
